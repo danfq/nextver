@@ -9,6 +9,7 @@ export {
   SECTIONS,
   US,
   type Bump,
+  type BumpOptions,
   type Commit,
 } from "./core"
 export { commitsSince, lastTag } from "./git"

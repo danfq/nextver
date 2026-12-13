@@ -39,9 +39,20 @@ nextver [options]
 | `--notes <file>`    | `RELEASE_NOTES.md` | File the release notes are written to                               |
 | `--prefix <text>`   | `v`                | Tag prefix                                                          |
 | `--skip-empty`      | off                | Exit successfully with `skip=true` when there is nothing to release |
+| `--rollover`        | off                | Keep minor and patch to one digit, rolling 9 over to 0              |
 | `--dry-run`         | off                | Print the computed release without writing any file                 |
 
 Without `--skip-empty`, a run with nothing to release exits with code `1`.
+
+### Rollover
+
+By default versions follow plain semver, so segments grow past 9 (`1.6.9` becomes `1.6.10`). With `--rollover`, a minor or patch that passes 9 resets to 0 and carries into the segment above it. The major is never capped.
+
+| Current | Bump  | Default  | `--rollover` |
+| ------- | ----- | -------- | ------------ |
+| `1.6.9` | patch | `1.6.10` | `1.7.0`      |
+| `1.9.9` | patch | `1.9.10` | `2.0.0`      |
+| `1.9.4` | minor | `1.10.0` | `2.0.0`      |
 
 ### GitHub Actions
 
@@ -86,7 +97,13 @@ const result = await release({ dryRun: true })
 if (!result.skipped) console.log(result.version, result.notes)
 ```
 
-The building blocks are exported too: `parseCommits`, `releasable`, `resolveBump`, `applyBump`, `renderNotes`, `lastTag` and `commitsSince`.
+`release()` takes `rollover: true` for the same behavior as the flag.
+
+The building blocks are exported too: `parseCommits`, `releasable`, `resolveBump`, `applyBump`, `renderNotes`, `lastTag` and `commitsSince`. To roll over when calling `applyBump` directly, pass the option as its third argument:
+
+```ts
+applyBump("1.6.9", "patch", { rollover: true }) // "1.7.0"
+```
 
 ## License
 

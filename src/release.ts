@@ -16,6 +16,8 @@ export type ReleaseOptions = {
   prefix?: string
   /** compute everything without writing any file */
   dryRun?: boolean
+  /** keep the minor and patch to a single digit, 1.6.9 becomes 1.7.0 instead of 1.6.10 */
+  rollover?: boolean
 }
 
 /** outcome of a release run */
@@ -71,7 +73,7 @@ export const release = async (options: ReleaseOptions = {}): Promise<ReleaseResu
   const current: string = pkg.version ?? "0.0.0"
 
   const bump = resolveBump(commits)
-  const version = applyBump(current, bump)
+  const version = applyBump(current, bump, { rollover: options.rollover })
   const tag = `${prefix}${version}`
   const body = renderNotes(commits)
 
