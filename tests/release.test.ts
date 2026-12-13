@@ -48,6 +48,18 @@ describe("release", () => {
     expect(await release({ cwd })).toEqual({ skipped: true, previous: "v1.2.3" })
   })
 
+  test("rolls a segment past 9 over when asked", async () => {
+    await writeFile(
+      join(cwd, "package.json"),
+      `${JSON.stringify({ name: "x", version: "1.9.9" }, null, 2)}\n`
+    )
+    commit("fix: a bug")
+
+    const result = await release({ cwd, rollover: true })
+
+    expect(result).toMatchObject({ version: "2.0.0", tag: "v2.0.0" })
+  })
+
   test("writes nothing on a dry run", async () => {
     commit("fix: a bug")
 

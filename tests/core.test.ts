@@ -74,6 +74,37 @@ describe("applyBump", () => {
   test("a patch increments the patch", () => {
     expect(applyBump("1.6.2", "patch")).toBe("1.6.3")
   })
+
+  test("segments grow past 9 by default", () => {
+    expect(applyBump("1.6.9", "patch")).toBe("1.6.10")
+    expect(applyBump("1.9.9", "minor")).toBe("1.10.0")
+  })
+})
+
+describe("applyBump with rollover", () => {
+  const rollover = { rollover: true }
+
+  test("a patch past 9 carries into the minor", () => {
+    expect(applyBump("1.6.9", "patch", rollover)).toBe("1.7.0")
+  })
+
+  test("a carry past 9 reaches the major", () => {
+    expect(applyBump("1.9.9", "patch", rollover)).toBe("2.0.0")
+  })
+
+  test("a minor past 9 carries into the major", () => {
+    expect(applyBump("1.9.4", "minor", rollover)).toBe("2.0.0")
+  })
+
+  test("the major is never capped", () => {
+    expect(applyBump("9.9.9", "patch", rollover)).toBe("10.0.0")
+    expect(applyBump("9.2.1", "major", rollover)).toBe("10.0.0")
+  })
+
+  test("bumps below 9 are unchanged", () => {
+    expect(applyBump("1.6.2", "patch", rollover)).toBe("1.6.3")
+    expect(applyBump("1.6.2", "minor", rollover)).toBe("1.7.0")
+  })
 })
 
 describe("releasable", () => {

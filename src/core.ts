@@ -95,25 +95,60 @@ export const resolveBump = (commits: Commit[]): Bump => {
   return "patch"
 }
 
+/** options for applying a bump */
+export type BumpOptions = {
+  /**
+   * keeps the minor and patch to a single digit
+   *
+   * a segment that passes 9 resets to 0 and carries into the one above it,
+   * the major is never capped
+   *
+   * @example 1.6.9 -> 1.7.0 on a patch, 1.9.9 -> 2.0.0 on a patch or minor
+   */
+  rollover?: boolean
+}
+
 /**
  * applies a bump to a semver string
  *
  * @param version current version
  * @param bump bump to apply
+ * @param options bump options
  *
  * @returns the next version
  */
-export const applyBump = (version: string, bump: Bump): string => {
-  const [major, minor, patch] = version.split(".").map((part) => Number(part) || 0)
+export const applyBump = (version: string, bump: Bump, options: BumpOptions = {}): string => {
+  let [major, minor, patch] = version.split(".").map((part) => Number(part) || 0)
 
   switch (bump) {
     case "major":
-      return `${major + 1}.0.0`
+      major += 1
+      minor = 0
+      patch = 0
+      break
     case "minor":
-      return `${major}.${minor + 1}.0`
+      minor += 1
+      patch = 0
+      break
     case "patch":
-      return `${major}.${minor}.${patch + 1}`
+      patch += 1
+      break
   }
+
+  // a segment past 9 resets and carries into the one above
+  if (options.rollover) {
+    if (patch > 9) {
+      patch = 0
+      minor += 1
+    }
+    if (minor > 9) {
+      minor = 0
+      patch = 0
+      major += 1
+    }
+  }
+
+  return `${major}.${minor}.${patch}`
 }
 
 /**
