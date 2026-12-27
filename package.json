@@ -42,6 +42,7 @@
     "dev": "tsup --watch",
     "test": "bun test",
     "typecheck": "tsc --noEmit",
+    "release": "bun scripts/release.ts",
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {
